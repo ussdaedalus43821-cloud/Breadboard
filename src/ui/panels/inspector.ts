@@ -80,8 +80,8 @@ export function mountInspector(root: HTMLElement, editor: Editor): () => void {
     detail.textContent =
       def.kind === 'led'
         ? state.burnt
-          ? 'Burnt out. Remove it and place a new one.'
-          : `${state.lit ? 'Lit' : 'Dark'} · ${mA(state.milliamps)} (rated ${def.props['maxMilliamps']} mA)`
+          ? 'Burnt out. Remove it and place a new one. Add a series resistor first.'
+          : `${state.lit ? 'Lit' : 'Dark'} · ${mA(state.milliamps)} (rated ${def.props['maxMilliamps']} mA) · anode (+) → cathode (−)`
         : def.kind === 'display'
           ? displayText(state.segments)
           : def.kind === 'resistor'

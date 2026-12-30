@@ -45,6 +45,7 @@ src/
                      74HC4511), catalog.ts (every chip)
     demos/           demo circuits as command lists (half-adder.ts,
                      counter.ts: flip-flop and decade counter; index.ts)
+  lessons.ts       guided lessons: steps, electrical notes, progress checks
   protocol/        JSON message types between main thread and workers:
                      sim-protocol.ts (requests, responses, circuit/frame pushes),
                      circuit-host.ts (the UI's one door into the Circuit),
@@ -68,8 +69,8 @@ src/
                      (the #circuit=… URL codec)
     worker-circuit-host.ts  CircuitHost over the sim-worker protocol
     nova-client.ts   lazy nova worker start, bridge hookup, the watchdog
-    panels/          scripting-panel.ts, inspector.ts, analyzer.ts; the palette and toolbars
-                     are plain HTML in index.html
+    panels/          scripting-panel.ts, inspector.ts, analyzer.ts, welcome.ts,
+                     lessons.ts; the palette and toolbars are plain HTML in index.html
   main.ts          entry point: wires the UI to the workers
 ```
 
@@ -474,6 +475,7 @@ One phase per session. Each ends with green tests, a demo script in
 | 5     | Save/load, undo/redo, inspector (resistor values), shareable URLs. Zoom/pan deferred (D-038, done in Phase 7)             |
 | 6     | 74HC32/86, 74HC74 flip-flops, 74HC4511, 7-segment display, clock lead, logic analyzer; flip-flop and decade-counter demos |
 | 7     | Zoom/pan, clock and display inspector, bridge contract v3, Netlify/Vercel COOP/COEP config, "Start here" dialog           |
+| —     | Release: CI, beginner-pass copy, three guided lessons, relative Vite base, store screenshots                              |
 
 ## 8. NovaLang as a dependency
 
@@ -499,7 +501,8 @@ One phase per session. Each ends with green tests, a demo script in
 ## 9. Deployment
 
 `npm run build` type-checks and writes a static site to `dist/`, Pyodide
-included (served at `/pyodide/`). Any static host works if it sends two
+included. Vite `base` is `./`, so asset URLs are relative and the same
+`dist/` works at `/` or in a subfolder. Any static host works if it sends two
 headers on every response:
 
 ```

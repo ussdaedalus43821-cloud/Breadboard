@@ -144,6 +144,45 @@
         padding-left: 1.2em;
         color: #c3c7cc;
       }
+      #lesson {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border: 1px solid #4a4d55;
+        border-radius: 8px;
+        background: #33353b;
+      }
+      #lesson[hidden] {
+        display: none;
+      }
+      #lesson h2 {
+        margin: 0 0 4px;
+        font-size: 1.05rem;
+      }
+      #lesson p {
+        margin: 6px 0;
+      }
+      .lesson-progress {
+        color: #ffd8a8;
+        font-size: 13px;
+      }
+      .lesson-status {
+        color: #9aa0a6;
+        font-size: 13px;
+      }
+      .lesson-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .lesson-actions button,
+      #lesson-list {
+        font: inherit;
+        padding: 6px 12px;
+        border: 1px solid #4a4d55;
+        border-radius: 6px;
+        background: #383a40;
+        color: inherit;
+      }
       .welcome-actions {
         display: flex;
         flex-wrap: wrap;
@@ -283,7 +322,15 @@
     <main>
       <div id="palette" role="toolbar" aria-label="Parts">
         <button type="button" data-tool="select" aria-pressed="true">Select</button>
-        <button type="button" data-tool="part" data-type="led-red" aria-pressed="false">LED</button>
+        <button
+          type="button"
+          data-tool="part"
+          data-type="led-red"
+          aria-pressed="false"
+          title="Anode (+) in the clicked hole, cathode (−) in the next hole. Use a series resistor."
+        >
+          LED
+        </button>
         <button type="button" data-tool="part" data-type="resistor-100" aria-pressed="false">
           100 Ω
         </button>
@@ -299,7 +346,14 @@
         <button type="button" data-tool="part" data-type="switch-spst" aria-pressed="false">
           SPST switch
         </button>
-        <button type="button" data-tool="wire" aria-pressed="false">Wire</button>
+        <button
+          type="button"
+          data-tool="wire"
+          aria-pressed="false"
+          title="Drag from one hole to another"
+        >
+          Wire
+        </button>
         <button type="button" data-tool="supply" data-supply="power" aria-pressed="false">
           +5V lead
         </button>
@@ -340,14 +394,25 @@
       <div id="sim-controls" role="toolbar" aria-label="Simulation">
         <button type="button" id="run-toggle">Pause</button>
         <button type="button" id="step-1">Step 1 ms</button>
-        <span id="clock">t = 0 ms</span>
+        <span
+          id="clock"
+          title="Simulation time. 1 tick = 1 ms. Pause, then Step 1 ms to watch gate delay."
+          >t = 0 ms</span
+        >
+        <select id="lesson-list" aria-label="Lessons">
+          <option value="">Lessons</option>
+        </select>
         <select id="demo-list" aria-label="Demo circuit">
+          <option value="">Choose a demo, then Load demo</option>
+          <option value="led-series">LED with 330 Ω resistor</option>
           <option value="half-adder">Half adder</option>
           <option value="flip-flop">D flip-flop</option>
           <option value="decade-counter">Decade counter (full board)</option>
           <option value="decade-counter-clocked">Decade counter, 1 Hz clock (full board)</option>
         </select>
-        <button type="button" id="load-demo">Load demo</button>
+        <button type="button" id="load-demo" title="Replace the board with the chosen demo">
+          Load demo
+        </button>
         <button type="button" id="clear-board">Clear board</button>
         <button type="button" id="help" title="Start here" aria-label="Start here">?</button>
       </div>
@@ -362,6 +427,18 @@
         <button type="button" id="export-url">Export to URL</button>
         <input id="share-url" readonly aria-label="Shareable link" hidden />
       </div>
+      <section id="lesson" hidden aria-label="Lesson">
+        <h2 data-lesson="title">Lesson</h2>
+        <p class="lesson-progress" data-lesson="progress"></p>
+        <p data-lesson="body"></p>
+        <p class="lesson-status" data-lesson="status"></p>
+        <div class="lesson-actions">
+          <button type="button" data-lesson="back">Back</button>
+          <button type="button" data-lesson="next">Next</button>
+          <button type="button" data-lesson="demo">Show finished circuit</button>
+          <button type="button" data-lesson="close">Close lesson</button>
+        </div>
+      </section>
       <div id="workspace">
         <div id="board-viewport">
           <canvas id="board"></canvas>
@@ -382,6 +459,7 @@
         aria-expanded="false"
         aria-controls="scripting"
         disabled
+        title="Write NovaLang scripts that place parts, wire the board and read voltages"
       >
         Scripting (NovaLang)
       </button>
@@ -401,7 +479,7 @@
       </section>
       <div id="status"></div>
       <div id="hover"></div>
-      <ul id="warnings" aria-label="Warnings"></ul>
+      <ul id="warnings" aria-label="Warnings" aria-live="polite"></ul>
       <details id="analyzer" open>
         <summary>Logic analyzer (0/4)</summary>
       </details>
@@ -409,15 +487,26 @@
     <dialog id="welcome" aria-labelledby="welcome-title">
       <form method="dialog">
         <h2 id="welcome-title">Start here</h2>
-        <p>Welcome to Breadboard. Load a demo to get started, or click parts to build.</p>
+        <p>
+          Breadboard is a real-electronics logic sandbox. Place 74HC chips, LEDs, resistors and
+          switches, then watch voltages and currents. An LED always needs a series resistor.
+        </p>
         <ul>
-          <li>Pick a part in the palette, then click a hole. Drag between holes to wire.</li>
-          <li>The Select tool flips switches and opens the inspector; Delete removes.</li>
-          <li>Scroll to zoom, middle-drag or Space+drag to pan, 0 to fit.</li>
+          <li>Pick a part, then click a hole. The LED’s + lead is the hole you click.</li>
+          <li>Drag between holes to wire. Clicking two holes does not draw a wire.</li>
+          <li>Select flips switches and opens the inspector. Delete or right-click removes.</li>
+          <li>
+            Scroll to zoom. Drag with the middle button, or hold Space and drag, to pan. Press 0 to
+            fit. The − / + / Fit buttons also work.
+          </li>
+          <li>Esc or Start building closes this dialog. ? opens it again.</li>
         </ul>
         <div class="welcome-actions">
-          <button value="decade-counter-clocked" autofocus>Load the counter demo</button>
-          <button value="half-adder">Load the half adder</button>
+          <button value="lesson:led" autofocus>Lesson: light an LED</button>
+          <button value="lesson:half-adder">Lesson: half adder</button>
+          <button value="lesson:decade-counter">Lesson: decade counter</button>
+          <button value="decade-counter-clocked">Watch the counter demo</button>
+          <button value="half-adder">Watch the half adder</button>
           <button value="build">Start building</button>
         </div>
       </form>
