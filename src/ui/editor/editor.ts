@@ -134,7 +134,9 @@ export class Editor {
         : part?.milliamps !== undefined
           ? ` · ${partId} ${Math.abs(part.milliamps).toFixed(1)} mA`
           : '';
-    return `${key}${what} · ${lv.net} · level ${lv.level}${volts}${current}`;
+    const level =
+      lv.level === 'Z' ? 'floating (Z)' : lv.level === 'X' ? 'in-between (X)' : `level ${lv.level}`;
+    return `${key}${what} · ${lv.net} · ${level}${volts}${current}`;
   }
 
   setTool(tool: Tool): void {
@@ -142,9 +144,11 @@ export class Editor {
     this.dragFrom = null;
     this.message =
       tool.kind === 'part'
-        ? `${getPartDef(tool.type).label}: click a hole to place it.`
+        ? tool.type === 'led-red'
+          ? 'LED (red): click a hole for the anode (+). The cathode (−) goes in the next hole. Always add a series resistor.'
+          : `${getPartDef(tool.type).label}: click a hole to place it.`
         : tool.kind === 'wire'
-          ? 'Wire: drag from one hole to another.'
+          ? 'Wire: drag from one hole to another (clicking two holes does not draw a wire).'
           : tool.kind === 'supply'
             ? tool.supply === 'clock'
               ? 'Clock lead: click a hole. Select it afterwards to change its frequency.'

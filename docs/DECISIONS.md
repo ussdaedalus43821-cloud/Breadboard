@@ -538,3 +538,12 @@ tree-walker. Three things changed for Breadboard, each pinned by
 Not adopted: 2.2's `restricted` profile. It would deny file writes,
 imports, the clock and randomness that scripts may use today, so turning
 it on is a behaviour change for its own decision.
+
+## D-050 — Guided lessons sit on the demo and welcome systems (Accepted)
+
+Release adds three lessons (safe LED, half adder, decade counter) as data in
+`domain/lessons.ts`: steps, plain-language electrical notes, and progress
+checks over the circuit and sim frame. The Start here dialog and a Lessons
+menu start them; a step card is onboarding, not a new circuit panel. No new
+parts or chips. Vite `base` is `./` so `npm run build` and the itch.io zip
+both use relative asset paths.

@@ -7,6 +7,8 @@ import { markWelcomeSeen, welcomeSeen } from '../persistence/storage';
 export interface WelcomeOptions {
   /** Load a demo by its DEMOS key. */
   readonly loadDemo: (key: string) => Promise<void>;
+  /** Start a guided lesson by its LESSONS id. */
+  readonly startLesson: (id: string) => Promise<void>;
   /** Skip the automatic first-load showing (e.g. opening a shared link). */
   readonly suppress: boolean;
 }
@@ -14,12 +16,13 @@ export interface WelcomeOptions {
 export function mountWelcome(
   dialog: HTMLDialogElement,
   help: HTMLButtonElement,
-  { loadDemo, suppress }: WelcomeOptions,
+  { loadDemo, startLesson, suppress }: WelcomeOptions,
 ): void {
   dialog.addEventListener('close', () => {
     markWelcomeSeen();
-    const demo = dialog.returnValue;
-    if (demo && demo !== 'build') void loadDemo(demo);
+    const choice = dialog.returnValue;
+    if (choice.startsWith('lesson:')) void startLesson(choice.slice('lesson:'.length));
+    else if (choice && choice !== 'build') void loadDemo(choice);
   });
   help.addEventListener('click', () => {
     dialog.returnValue = '';

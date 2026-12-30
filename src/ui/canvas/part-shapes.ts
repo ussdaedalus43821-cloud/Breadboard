@@ -245,6 +245,13 @@ export function drawPart(
         ctx.fillStyle = `rgba(255, 227, 227, ${glow})`;
         ctx.fill();
       }
+      // Polarity: + on the anode lead, − on the cathode lead.
+      ctx.fillStyle = style.ghost ? '#5c1a1d' : '#f8f1e7';
+      ctx.font = `${Math.max(9, pitch * 0.45)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+', a.x, a.y - pitch * 0.55);
+      ctx.fillText('−', k.x, k.y - pitch * 0.55);
       break;
     }
     case 'resistor': {

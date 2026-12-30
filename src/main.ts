@@ -12,6 +12,8 @@ import { toSave } from './domain/circuit/save';
 import { decodeShareHash, encodeShareHash } from './ui/persistence/share';
 import { deleteSave, listSaves, readSave, writeSave } from './ui/persistence/storage';
 import { mountWelcome } from './ui/panels/welcome';
+import { mountLessons } from './ui/panels/lessons';
+import type { Lesson } from './domain/lessons';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#board')!;
 const viewportEl = document.querySelector<HTMLDivElement>('#board-viewport')!;
@@ -36,6 +38,7 @@ let frame = 0;
 let shownWarnings = '';
 let renderInspector: () => void = () => {};
 let renderAnalyzer: () => void = () => {};
+let refreshLesson: () => void = () => {};
 const undoButton = document.querySelector<HTMLButtonElement>('#undo')!;
 const redoButton = document.querySelector<HTMLButtonElement>('#redo')!;
 
@@ -85,6 +88,7 @@ function requestDraw(): void {
     }
     renderInspector();
     renderAnalyzer();
+    refreshLesson();
     hoverLine.textContent = editor.hoverInfo();
     const warnings = editor.frame?.warnings ?? [];
     const text = warnings.map((w) => `${w.code}: ${w.message}`).join('\n');
@@ -138,9 +142,10 @@ palette.addEventListener('click', (e) => {
 runToggle.addEventListener('click', () => void host.setRunning(!(editor.frame?.running ?? true)));
 stepButton.addEventListener('click', () => void host.step(1));
 document.querySelector('#clear-board')!.addEventListener('click', () => {
-  void host
-    .clear({ size, preset: 'bench' })
-    .then(() => editor.say('Cleared. Ctrl+Z brings it back.'));
+  void host.clear({ size, preset: 'bench' }).then(() => {
+    document.querySelector<HTMLSelectElement>('#demo-list')!.value = '';
+    editor.say('Cleared. Ctrl+Z brings it back.');
+  });
 });
 async function loadDemo(key: string): Promise<void> {
   const demo = DEMOS[key];
@@ -167,11 +172,23 @@ async function loadDemo(key: string): Promise<void> {
     .map(([name, id]) => `${id} = ${name}`)
     .join(', ');
   const clocked = demo.commands.some((c) => c.op === 'clock');
+  const sequential = demo.commands.some((c) => c.op === 'place' && c.type === 'chip74hc74');
   editor.say(
     clocked
-      ? `${demo.title}. Select ${Object.values(demo.inputs).join(', ')} to change its frequency; watch ${outs}.`
-      : `${demo.title}. Click the switches (${ins}); watch ${outs}.`,
+      ? `${demo.title}. It counts by itself. Select the CLK lead to change its frequency; watch ${outs}.`
+      : sequential
+        ? `${demo.title}. Close the switch (${ins}) to step: it counts on the rising edge, when the switch closes. Watch ${outs}.`
+        : ins
+          ? `${demo.title}. Click the switches (${ins}); watch ${outs}.`
+          : `${demo.title}. Hover the LED: it should read about 9 mA, under its 20 mA rating.`,
   );
+}
+
+async function startLesson(lesson: Lesson): Promise<void> {
+  document.querySelector<HTMLSelectElement>('#demo-list')!.value = '';
+  await host.clear({ size: lesson.size ?? 'half', preset: 'bench' });
+  palette.querySelector<HTMLButtonElement>('[data-tool="select"]')!.click();
+  editor.say(`${lesson.title}. Follow the lesson steps. Esc returns to Select.`);
 }
 document
   .querySelector('#load-demo')!
@@ -443,9 +460,27 @@ async function openSharedLink(): Promise<void> {
   }
 }
 void openSharedLink();
+const lessons = mountLessons(
+  document.querySelector<HTMLSelectElement>('#lesson-list')!,
+  document.querySelector<HTMLElement>('#lesson')!,
+  {
+    start: startLesson,
+    showFinished: loadDemo,
+    world: () => {
+      const frame = editor.frame;
+      if (!frame) return null;
+      return { circuit: editor.current, parts: frame.parts, warnings: frame.warnings };
+    },
+  },
+);
+refreshLesson = lessons.refresh;
 mountWelcome(
   document.querySelector<HTMLDialogElement>('#welcome')!,
   document.querySelector<HTMLButtonElement>('#help')!,
-  { loadDemo, suppress: location.hash.length > 1 },
+  {
+    loadDemo,
+    startLesson: (id) => lessons.start(id),
+    suppress: location.hash.length > 1,
+  },
 );
 window.addEventListener('hashchange', () => void openSharedLink());

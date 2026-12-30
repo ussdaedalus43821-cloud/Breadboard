@@ -57,6 +57,9 @@ function pyodideAssets(): Plugin {
 }
 
 export default defineConfig({
+  // Relative asset URLs so the same build works at / and in an itch.io
+  // subfolder. `npm run build:itch` still passes --base=./ explicitly.
+  base: './',
   plugins: [pyodideAssets()],
   server: { headers: crossOriginIsolation },
   preview: { headers: crossOriginIsolation },
